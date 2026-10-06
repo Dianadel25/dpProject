@@ -27,6 +27,8 @@ export const api = {
     getAll: () => apiCall('/tutors'),
     getById: (id) => apiCall(`/tutors/${id}`),
     updateSlot: (id, slotId) => apiCall(`/tutors/${id}/slots`, 'PATCH', { slotId }),
+    updateAvailability: (id, availability) => apiCall(`/tutors/${id}/availability`, 'PATCH', { availability }),
+    updateProfile: (fields) => apiCall('/tutors/profile', 'PATCH', fields),
   },
   bookings: {
     create: (data) => apiCall('/bookings', 'POST', data),

@@ -10,7 +10,14 @@ const SEED_TUTORS = [
     experience:8, expertise:"Expert", hourlyRate:85,
     phone:"+1 617 555 0192",
     bio:"PhD in Applied Mathematics from MIT with eight years of tutoring undergrad and postgrad students. I specialise in calculus, linear algebra, and quantum mechanics — combining rigorous theory with intuitive explanation. My students consistently achieve top grades.",
-    scheduleAvailability: { Mon:["09:00","10:00","14:00","15:00"], Tue:["09:00","10:00","11:00"], Wed:["14:00","15:00","16:00"], Thu:["09:00","10:00"], Fri:["13:00","14:00","15:00"] },
+    availability: [
+      { dayOfWeek: "Mon", startTime: "09:00", endTime: "11:00", duration: 60 },
+      { dayOfWeek: "Mon", startTime: "14:00", endTime: "16:00", duration: 60 },
+      { dayOfWeek: "Tue", startTime: "09:00", endTime: "12:00", duration: 60 },
+      { dayOfWeek: "Wed", startTime: "14:00", endTime: "17:00", duration: 60 },
+      { dayOfWeek: "Thu", startTime: "09:00", endTime: "11:00", duration: 60 },
+      { dayOfWeek: "Fri", startTime: "13:00", endTime: "16:00", duration: 60 }
+    ]
   },
   {
     name:"Marcus Bellamy", email:"marcus@tutora.com", password:"pass",
@@ -18,7 +25,16 @@ const SEED_TUTORS = [
     experience:5, expertise:"Advanced", hourlyRate:60,
     phone:"+44 7700 900123",
     bio:"MA in English Literature from Oxford. Published essayist and former secondary school teacher passionate about helping students engage deeply with texts. I focus on developing analytical thinking and writing craft for exams, coursework, and university applications.",
-    scheduleAvailability: { Mon:["10:00","11:00","17:00","18:00"], Wed:["10:00","11:00","17:00","18:00","19:00"], Fri:["10:00","11:00","13:00"], Sat:["09:00","10:00","11:00","13:00","14:00"] },
+    availability: [
+      { dayOfWeek: "Mon", startTime: "10:00", endTime: "12:00", duration: 60 },
+      { dayOfWeek: "Mon", startTime: "17:00", endTime: "19:00", duration: 60 },
+      { dayOfWeek: "Wed", startTime: "10:00", endTime: "12:00", duration: 60 },
+      { dayOfWeek: "Wed", startTime: "17:00", endTime: "20:00", duration: 60 },
+      { dayOfWeek: "Fri", startTime: "10:00", endTime: "12:00", duration: 60 },
+      { dayOfWeek: "Fri", startTime: "13:00", endTime: "14:00", duration: 60 },
+      { dayOfWeek: "Sat", startTime: "09:00", endTime: "12:00", duration: 60 },
+      { dayOfWeek: "Sat", startTime: "13:00", endTime: "15:00", duration: 60 }
+    ]
   },
   {
     name:"Priya Narayan", email:"priya@tutora.com", password:"pass",
@@ -26,7 +42,11 @@ const SEED_TUTORS = [
     experience:6, expertise:"Expert", hourlyRate:95,
     phone:"+1 415 555 0287",
     bio:"Senior software engineer with six years of tutoring. I specialise in algorithms, data structures, Python, JavaScript, and competitive programming. I make abstract CS concepts concrete and immediately applicable, with a strong focus on problem-solving patterns.",
-    scheduleAvailability: { Tue:["18:00","19:00"], Thu:["18:00","19:00"], Sat:["09:00","10:00","11:00","13:00","14:00","15:00"] },
+    availability: [
+      { dayOfWeek: "Tue", startTime: "18:00", endTime: "20:00", duration: 60 },
+      { dayOfWeek: "Thu", startTime: "18:00", endTime: "20:00", duration: 60 },
+      { dayOfWeek: "Sat", startTime: "09:00", endTime: "16:00", duration: 60 }
+    ]
   },
   {
     name:"Isabelle Fontaine", email:"isabelle@tutora.com", password:"pass",
@@ -34,7 +54,16 @@ const SEED_TUTORS = [
     experience:10, expertise:"Expert", hourlyRate:70,
     phone:"+33 6 12 34 56 78",
     bio:"Native French speaker with a degree in Hispanic Studies from the Sorbonne and a decade of language teaching. My immersive conversational methodology builds real-world fluency rapidly. I adapt to any learning style, from total beginners to advanced speakers preparing for DELF/DELE examinations.",
-    scheduleAvailability: { Mon:["09:00","10:00","11:00","17:00","18:00","19:00"], Tue:["09:00","10:00","17:00","18:00"], Thu:["09:00","10:00","17:00","18:00","19:00"], Sat:["10:00","11:00","13:00","14:00"] },
+    availability: [
+      { dayOfWeek: "Mon", startTime: "09:00", endTime: "12:00", duration: 60 },
+      { dayOfWeek: "Mon", startTime: "17:00", endTime: "20:00", duration: 60 },
+      { dayOfWeek: "Tue", startTime: "09:00", endTime: "11:00", duration: 60 },
+      { dayOfWeek: "Tue", startTime: "17:00", endTime: "19:00", duration: 60 },
+      { dayOfWeek: "Thu", startTime: "09:00", endTime: "12:00", duration: 60 },
+      { dayOfWeek: "Thu", startTime: "17:00", endTime: "20:00", duration: 60 },
+      { dayOfWeek: "Sat", startTime: "10:00", endTime: "12:00", duration: 60 },
+      { dayOfWeek: "Sat", startTime: "13:00", endTime: "15:00", duration: 60 }
+    ]
   },
 ];
 
@@ -55,7 +84,8 @@ export async function seedDatabase() {
         ...tutorData,
         password: hashedPassword,
         role: 'tutor',
-        slots: makeSlots(tutorData.email, tutorData.scheduleAvailability)
+        availability: tutorData.availability,
+        bookings: []
       });
       await tutor.save();
     }

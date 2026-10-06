@@ -7,27 +7,47 @@ const router = express.Router();
 
 router.post('/', authenticate, async (req, res) => {
   try {
-    const { tutorId, slotId } = req.body;
+    const { tutorId, studentId, studentName, date, time, duration } = req.body;
     const tutor = await Tutor.findById(tutorId);
     if (!tutor) return res.status(404).json({ error: 'Tutor not found' });
 
-    const slot = tutor.slots.find(s => s.id === slotId);
-    if (!slot || !slot.available) return res.status(400).json({ error: 'Slot not available' });
+    // Check if the slot is available (not already booked)
+    const existingBooking = tutor.bookings.find(b =>
+      b.date.toDateString() === new Date(date).toDateString() &&
+      b.time === time &&
+      b.status === 'confirmed'
+    );
 
-    slot.bookedBy = req.user.id;
-    slot.available = false;
-    await tutor.save();
+    if (existingBooking) {
+      return res.status(400).json({ error: 'Slot already booked' });
+    }
 
+    // Create the booking
     const booking = new Booking({
       tutorId,
-      studentId: req.user.id,
-      tutorName: tutor.name,
-      studentName: req.body.studentName,
-      slot: { id: slot.id, day: slot.day, time: slot.time },
-      date: new Date().toISOString().split('T')[0]
+      studentId,
+      studentName,
+      date: new Date(date),
+      time,
+      duration,
+      hourlyRate: tutor.hourlyRate || 0,
+      status: 'confirmed'
     });
 
     await booking.save();
+
+    // Add booking to tutor's bookings array
+    tutor.bookings.push({
+      date: new Date(date),
+      time,
+      duration,
+      studentId,
+      studentName,
+      status: 'confirmed'
+    });
+
+    await tutor.save();
+
     res.json(booking);
   } catch (err) {
     res.status(500).json({ error: err.message });

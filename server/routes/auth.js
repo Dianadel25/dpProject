@@ -3,7 +3,6 @@ import bcryptjs from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
 import { Tutor } from '../models/Tutor.js';
-import { makeSlots } from '../utils.js';
 
 const router = express.Router();
 
@@ -29,7 +28,7 @@ router.post('/login', async (req, res) => {
 
 router.post('/register', async (req, res) => {
   try {
-    const { email, password, name, phone, role, subjects, experience, expertise, hourlyRate, bio, scheduleAvailability } = req.body;
+    const { email, password, name, phone, role, subjects, experience, expertise, hourlyRate, bio, meetingLink } = req.body;
 
     const existingUser = await User.findOne({ email }) || await Tutor.findOne({ email });
     if (existingUser) {
@@ -48,13 +47,15 @@ router.post('/register', async (req, res) => {
         password: hashedPassword,
         role: 'tutor',
         avatarColor,
-        subjects,
-        experience,
-        expertise,
-        hourlyRate,
-        phone,
-        bio,
-        slots: makeSlots(Date.now().toString(), scheduleAvailability || {})
+        subjects:    subjects    || [],
+        experience:  experience  || 0,
+        expertise:   expertise   || 'Beginner',
+        hourlyRate:  hourlyRate  || 0,
+        phone:       phone       || '',
+        bio:         bio         || '',
+        meetingLink: meetingLink || '',  
+        availability: [],
+        bookings: [],
       });
     } else {
       newUser = new User({
@@ -63,7 +64,7 @@ router.post('/register', async (req, res) => {
         password: hashedPassword,
         role: 'student',
         avatarColor,
-        phone
+        phone: phone || ''
       });
     }
 

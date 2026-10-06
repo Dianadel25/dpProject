@@ -111,7 +111,10 @@ export default function App() {
     if (filters.maxRate && t.hourlyRate > Number(filters.maxRate)) return false;
     if (filters.minRate && t.hourlyRate < Number(filters.minRate)) return false;
     if (filters.minRating && avg < Number(filters.minRating)) return false;
-    if (filters.day && !t.slots.some(s => s.day === filters.day && s.available && !s.bookedBy)) return false;
+    if (filters.day && !t.slots.some(s => {
+      const slotDay = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][s.date.getDay()];
+      return slotDay === filters.day && s.available && !s.bookedBy;
+    })) return false;
     return true;
   }).sort((a, b) => {
     const aReviews = reviews.filter(r => r.tutorId === a._id);
@@ -184,22 +187,48 @@ export default function App() {
     notify('Signed out successfully');
   };
 
+    const handleUpdateProfile = async (fields) => {
+    try {
+      // PATCH /api/tutors/profile — identified by JWT, no ID in URL needed
+      const updated = await api.tutors.updateProfile(fields);
+      const ownerId = currentUser._id || currentUser.id;
+
+      // Sync tutors list so the profile page also reflects changes instantly
+      setTutors(prev =>
+        prev.map(t => (t._id || t.id) === ownerId ? { ...t, ...updated } : t)
+      );
+
+      setCurrentUser(prev => {
+        const next = { ...prev, ...updated };
+        localStorage.setItem('user', JSON.stringify(next));
+        return next;
+      });
+
+      notify('✓ Settings saved successfully');
+    } catch (err) {
+      notify(err.message || 'Failed to save settings', 'error');
+    }
+  };
+
   const handleBook = async (tutor, slot) => {
     try {
       const booking = await api.bookings.create({
         tutorId: tutor._id,
+        studentId: currentUser._id,
         studentName: currentUser.name,
-        slotId: slot.id
+        date: slot.date,
+        time: slot.time,
+        duration: slot.duration
       });
       
       setBookings(prev => [...prev, booking]);
-      
-      // Update tutor slots
-      const updatedTutor = await api.tutors.updateSlot(tutor._id, slot.id);
-      setTutors(prev => prev.map(t => t._id === tutor._id ? updatedTutor : t));
+
+      // Re-fetch only the booked tutor instead of reloading every tutor.
+      const updatedTutor = await api.tutors.getById(tutor._id);
+      setTutors(prev => prev.map(t => (t._id === tutor._id || t.id === tutor._id) ? updatedTutor : t));
       
       setBookModal(null);
-      notify(`✓ Session booked with ${tutor.name} on ${slot.day} at ${slot.time}`);
+      notify(`✓ Session booked with ${tutor.name} on ${slot.date.toLocaleDateString()} at ${slot.time}`);
     } catch (err) {
       notify(err.message, 'error');
     }
@@ -295,6 +324,17 @@ export default function App() {
               notify(err.message, 'error');
             }
           }}
+          onUpdateAvailability={async (availability) => {
+            try {
+              const ownerId = currentUser._id || currentUser.id;
+              const updated = await api.tutors.updateAvailability(ownerId, availability);
+              setTutors(prev => prev.map(t => t._id === ownerId || t.id === ownerId ? updated : t));
+              notify('Availability updated');
+            } catch (err) {
+              notify(err.message, 'error');
+            }
+          }}
+          onUpdateProfile={handleUpdateProfile}
         />
       )}
     </>
